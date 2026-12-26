@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LivingStone Finance Prototype</title>
+<style>
+:root{
+  --navy:#14243a;--navy-2:#1e3452;--navy-3:#2a4568;--gold:#c6a45b;--gold-2:#a8873f;--gold-soft:#f7f0e1;
+  --bg:#f2f4f7;--card:#ffffff;--ink:#1a2433;--muted:#66727f;--line:#e2e6eb;--hover:#f6f8fa;
+  --green:#1d7f55;--green-soft:#e6f4ed;--red:#b03a3a;--red-soft:#fbeaea;--blue-soft:#e8eef7;
+  --radius:12px;--shadow:0 1px 2px rgba(20,36,58,.06),0 4px 14px rgba(20,36,58,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14.5px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--navy-3)}
+.hidden{display:none!important}
+
+/* prototype ribbon */
+.ribbon{background:#fff4d6;color:#6b5414;border-bottom:1px solid #ecd9a3;font-size:12.5px;padding:6px 16px;text-align:center}
+.ribbon b{letter-spacing:.06em}
+
+/* ---------- auth screens ---------- */
+.auth{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.auth-hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 60%,var(--navy-3) 100%);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-hero:after{content:"";position:absolute;right:-120px;bottom:-120px;width:380px;height:380px;border-radius:50%;border:40px solid rgba(198,164,91,.12)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:42px;height:42px;border-radius:10px;background:var(--gold);display:grid;place-items:center;color:var(--navy);font-weight:800;font-size:20px;flex:none}
+.brand-name{font-weight:700;letter-spacing:.02em;line-height:1.15}
+.brand-name small{display:block;font-weight:500;color:#d9c79f;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase}
+.auth-hero h2{font-size:30px;line-height:1.2;margin:0 0 12px;max-width:440px;font-weight:650}
+.auth-hero p{color:#c9d3e0;max-width:420px;margin:0}
+.auth-points{display:grid;gap:10px;margin-top:26px;color:#dfe6ef;font-size:13.5px}
+.auth-points div{display:flex;gap:10px;align-items:center}
+.auth-points i{width:22px;height:22px;border-radius:50%;background:rgba(198,164,91,.2);color:var(--gold);display:grid;place-items:center;font-style:normal;font-size:12px;flex:none}
+.auth-form{display:grid;place-items:center;padding:40px 24px}
+.auth-card{width:100%;max-width:380px}
+.auth-card h1{font-size:24px;margin:0 0 4px}
+.auth-card .sub{color:var(--muted);margin:0 0 26px}
+
+/* ---------- forms ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:#3d4a5a;margin-bottom:5px}
+.field .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.field .err{font-size:12px;color:var(--red);margin-top:4px}
+.input,select.input,textarea.input{width:100%;padding:10px 12px;border:1px solid #cfd6de;border-radius:8px;background:#fff;outline:none;transition:border .15s,box-shadow .15s}
+.input:focus{border-color:var(--navy-3);box-shadow:0 0 0 3px rgba(42,69,104,.14)}
+.input.invalid{border-color:var(--red)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.seg{display:flex;background:#eef1f4;border-radius:9px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;padding:8px;border-radius:7px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.seg button.on.inc{color:var(--green)}.seg button.on.exp{color:var(--red)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:8px;padding:9px 15px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border .15s}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy-2)}
+.btn-gold{background:var(--gold);color:var(--navy)}.btn-gold:hover{background:#d2b46f}
+.btn-ghost{background:#fff;border-color:#d3d9e0;color:var(--ink)}.btn-ghost:hover{background:var(--hover)}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{background:#9a2f2f}
+.btn-block{width:100%;padding:11px}
+.btn-sm{padding:6px 10px;font-size:13px}
+.icon-btn{border:0;background:transparent;width:32px;height:32px;border-radius:7px;display:inline-grid;place-items:center;cursor:pointer;color:var(--muted)}
+.icon-btn:hover{background:var(--hover);color:var(--ink)}
+.icon-btn svg{width:17px;height:17px}
+.icon-btn.danger:hover{background:var(--red-soft);color:var(--red)}
+
+/* ---------- app shell ---------- */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--navy);color:#cfd8e3;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side .brand{padding:20px 18px 18px;border-bottom:1px solid rgba(255,255,255,.07);color:#fff}
+.side .brand-mark{width:36px;height:36px;font-size:17px}
+.nav{padding:14px 10px;display:grid;gap:2px}
+.nav-label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#7f92aa;padding:12px 10px 6px}
+.nav a{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:8px;color:#cfd8e3;text-decoration:none;font-weight:500;cursor:pointer;position:relative}
+.nav a svg{width:18px;height:18px;opacity:.85}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a.active{background:rgba(198,164,91,.16);color:#fff}
+.nav a.active:before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--gold)}
+.nav a.active svg{color:var(--gold);opacity:1}
+.side-foot{margin-top:auto;padding:14px 18px;border-top:1px solid rgba(255,255,255,.07);font-size:12px;color:#8a9bb0}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;position:sticky;top:0;z-index:5}
+.top h1{font-size:18px;margin:0;font-weight:650}
+.top .spacer{flex:1}
+.role-switch{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);background:#fff8e8;border:1px dashed #e2c77f;border-radius:8px;padding:4px 6px 4px 10px}
+.role-switch select{border:0;background:transparent;font-weight:700;color:var(--ink);cursor:pointer;outline:none}
+.user-chip{display:flex;align-items:center;gap:9px;cursor:pointer;padding:4px 8px;border-radius:9px;position:relative}
+.user-chip:hover{background:var(--hover)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--gold-soft);color:var(--gold-2);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.user-chip .nm{font-weight:600;font-size:13.5px;line-height:1.1}.user-chip .rl{font-size:11.5px;color:var(--muted)}
+.menu{position:absolute;right:0;top:46px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(20,36,58,.14);min-width:200px;padding:6px;z-index:20}
+.menu button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:9px 10px;border-radius:7px;cursor:pointer;text-align:left}
+.menu button:hover{background:var(--hover)}
+.menu svg{width:16px;height:16px;color:var(--muted)}
+.burger{display:none}
+.content{padding:24px;max-width:1280px;width:100%}
+
+/* ---------- cards & widgets ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.card-h h3{margin:0;font-size:15px;font-weight:650}
+.card-h .sub{color:var(--muted);font-size:12.5px}
+.card-h .spacer{flex:1}
+.card-b{padding:18px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.kpi{padding:18px;position:relative;overflow:hidden}
+.kpi .lbl{font-size:12.5px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px}
+.kpi .lbl i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-style:normal}
+.kpi .lbl svg{width:15px;height:15px}
+.kpi .val{font-size:25px;font-weight:700;margin:10px 0 4px;letter-spacing:-.01em}
+.kpi .delta{font-size:12.5px;color:var(--muted)}
+.up{color:var(--green)!important;font-weight:600}.down{color:var(--red)!important;font-weight:600}
+.kpi.feature{background:linear-gradient(150deg,var(--navy),var(--navy-3));color:#fff;border:0}
+.kpi.feature .lbl,.kpi.feature .delta{color:#c6d1df}
+.kpi.feature .lbl i{background:rgba(198,164,91,.22);color:var(--gold)}
+.two{grid-template-columns:2fr 1fr}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend b{width:10px;height:10px;border-radius:3px;display:inline-block}
+.bars-list{display:grid;gap:14px}
+.bl-row .bl-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.bl-row .bl-top span:last-child{font-weight:600}
+.bl-track{height:8px;background:#eef1f4;border-radius:5px;overflow:hidden}
+.bl-fill{height:100%;background:var(--gold);border-radius:5px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:10px 14px;background:#f8f9fb;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #eef0f3;vertical-align:middle}
+tbody tr:hover td{background:#fafbfc}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt-in{color:var(--green);font-weight:600}.amt-out{color:var(--red);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.b-in{background:var(--green-soft);color:var(--green)}.b-out{background:var(--red-soft);color:var(--red)}
+.b-admin{background:var(--blue-soft);color:var(--navy-3)}.b-treasurer{background:var(--gold-soft);color:var(--gold-2)}.b-viewer{background:#eef0f3;color:#56616e}
+.b-active{background:var(--green-soft);color:var(--green)}.b-disabled{background:#eef0f3;color:#7a8592}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.desc-cell .d1{font-weight:550}.desc-cell .d2{font-size:12px;color:var(--muted)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr 1fr auto;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:end}
+.filters .field{margin:0}
+.pager{display:flex;align-items:center;gap:8px;padding:12px 18px;color:var(--muted);font-size:13px}
+.pager .spacer{flex:1}
+.summary-strip{display:flex;gap:22px;padding:12px 18px;background:#fafbfc;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+.summary-strip b{font-variant-numeric:tabular-nums}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+
+/* ---------- reports ---------- */
+.rep{grid-template-columns:300px 1fr;align-items:start}
+.rep-types{display:grid;gap:8px}
+.rep-type{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
+.rep-type:hover{border-color:#c9d1da}
+.rep-type.on{border-color:var(--gold);background:var(--gold-soft)}
+.rep-type i{width:34px;height:34px;border-radius:9px;background:var(--blue-soft);color:var(--navy-3);display:grid;place-items:center;flex:none}
+.rep-type.on i{background:var(--gold);color:var(--navy)}
+.rep-type svg{width:17px;height:17px}
+.rep-type b{display:block;font-size:13.5px}.rep-type span{font-size:12px;color:var(--muted)}
+.paper-wrap{background:#e9ecf0;border-radius:var(--radius);padding:24px;border:1px solid var(--line)}
+.paper{background:#fff;max-width:780px;margin:0 auto;padding:44px 50px;box-shadow:0 2px 12px rgba(0,0,0,.08);border-radius:3px;font-size:13.5px}
+.paper-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--navy);padding-bottom:14px;margin-bottom:22px}
+.paper-head .ch{font-weight:800;color:var(--navy);font-size:17px;letter-spacing:.02em}
+.paper-head .ch small{display:block;font-weight:500;color:var(--muted);font-size:11.5px;letter-spacing:0}
+.paper-head .ttl{text-align:right}
+.paper-head .ttl b{display:block;font-size:15px}
+.paper-head .ttl span{font-size:12px;color:var(--muted)}
+.st{width:100%;border-collapse:collapse;margin-bottom:6px}
+.st td{padding:6px 4px;border:0}
+.st .sec td{font-weight:700;color:var(--navy);padding-top:16px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.st .ind td:first-child{padding-left:18px}
+.st .tot td{font-weight:700;border-top:1px solid #c7ced6}
+.st .grand td{font-weight:800;font-size:15px;border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);padding:9px 4px}
+.st td.num{text-align:right;font-variant-numeric:tabular-nums}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px;font-size:12px;color:var(--muted)}
+.sign div{border-top:1px solid #9aa5b1;padding-top:6px}
+.paper-foot{margin-top:30px;font-size:11px;color:#9aa4af;text-align:center}
+.mini-bar{height:7px;background:var(--gold);border-radius:4px;display:inline-block;vertical-align:middle}
+
+/* ---------- categories / users / backup ---------- */
+.cat-grid{grid-template-columns:1fr 1fr}
+.cat-item{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #eef0f3}
+.cat-item:last-child{border-bottom:0}
+.cat-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.cat-item .nm{font-weight:600}.cat-item .meta{font-size:12px;color:var(--muted)}
+.cat-item .spacer{flex:1}
+.bk-grid{grid-template-columns:1fr 1fr}
+.bk-hero{display:flex;gap:16px;align-items:center}
+.bk-hero i{width:48px;height:48px;border-radius:12px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;flex:none}
+.bk-hero svg{width:24px;height:24px}
+.drop{border:2px dashed #cfd6de;border-radius:10px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;background:#fafbfc}
+.drop:hover{border-color:var(--navy-3);background:#f4f7fa}
+.callout{display:flex;gap:10px;padding:12px 14px;border-radius:9px;font-size:13px}
+.callout.warn{background:#fff6e5;color:#7a5a13;border:1px solid #f0dca8}
+.callout.info{background:var(--blue-soft);color:#24405f;border:1px solid #d4dfee}
+.callout.ok{background:var(--green-soft);color:#17603f;border:1px solid #c5e5d4}
+.callout svg{width:18px;height:18px;flex:none;margin-top:1px}
+
+/* ---------- modal & toast ---------- */
+.overlay{position:fixed;inset:0;background:rgba(15,25,40,.45);display:grid;place-items:center;z-index:50;padding:16px;animation:fade .15s}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:92vh;overflow:auto;animation:pop .18s}
+.modal.sm{max-width:420px}
+.modal-h{display:flex;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.modal-h h3{margin:0;font-size:16.5px}
+.modal-h .spacer{flex:1}
+.modal-b{padding:20px 22px}
+.modal-f{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--line);background:#fafbfc;border-radius:0 0 14px 14px}
+.toasts{position:fixed;right:20px;bottom:20px;display:grid;gap:10px;z-index:60}
+.toast{background:var(--navy);color:#fff;padding:12px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;gap:10px;align-items:center;max-width:380px;font-size:13.5px;animation:pop .2s}
+.toast svg{width:18px;height:18px;color:var(--gold);flex:none}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.pw-rules{display:grid;gap:4px;font-size:12.5px;margin:-4px 0 16px}
+.pw-rules div{display:flex;gap:7px;align-items:center;color:var(--muted)}
+.pw-rules div.ok{color:var(--green)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.two,.rep{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr 1fr}}
+@media (max-width:900px){
+  .auth{grid-template-columns:1fr}.auth-hero{padding:32px 24px}.auth-hero h2{font-size:22px}.auth-points{display:none}
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;height:100vh;width:260px;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(15,25,40,.45)}
+  .burger{display:inline-grid}
+  .top{padding:0 14px}.content{padding:16px}
+  .cat-grid,.bk-grid{grid-template-columns:1fr}
+  .user-chip .who{display:none}
+  .role-switch span{display:none}
+}
+@media (max-width:600px){
+  .kpis{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.row2,.row3{grid-template-columns:1fr}
+  .paper{padding:24px 18px}.paper-wrap{padding:10px}
+  .hide-sm{display:none}
+  .top h1{font-size:16px}
+}
+@media print{
+  body *{visibility:hidden}
+  .paper,.paper *{visibility:visible}
+  .paper{position:absolute;left:0;top:0;box-shadow:none;max-width:none;width:100%}
+}
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ================= icons ================= */
+const I={
+ dash:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
+ txn:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',
+ rep:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+ cat:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+ users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+ backup:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ up:'<path d="M12 19V5M5 12l7-7 7 7"/>',
+ down:'<path d="M12 5v14M19 12l-7 7-7-7"/>',
+ wallet:'<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.5"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ pdf:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3 3 3-3"/>',
+ xls:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+ print:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>',
+ menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+ key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+ out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+ warn:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+ dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+ pie:'<path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+ cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+};
+const ic=(n,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${I[n]}</svg>`;
+
+/* ================= helpers ================= */
+const R=n=>'R '+Number(n).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const Rk=n=>Math.abs(n)>=1000?'R'+(n/1000).toFixed(n>=100000?0:1)+'k':'R'+Math.round(n);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS_L=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const nice=s=>{const[y,m,d]=s.split('-');return `${+d} ${MONTHS[m-1]} ${y}`};
+const $=s=>document.querySelector(s);
+const TODAY=new Date();
+const OPENING_BALANCE=12480; // balance carried forward on 1 Jan 2026
+
+/* ================= sample data ================= */
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const amt=(a,b)=>Math.round((a+rnd()*(b-a))/10)*10;
+let cats=[
+ {id:1,name:'Offerings',type:'Income',color:'#1d7f55',active:true},
+ {id:2,name:'Tithes',type:'Income',color:'#2a4568',active:true},
+ {id:3,name:'Donations',type:'Income',color:'#c6a45b',active:true},
+ {id:4,name:'Hall hire',type:'Income',color:'#7c6bb0',active:true},
+ {id:5,name:'Utilities',type:'Expense',color:'#b03a3a',active:true},
+ {id:6,name:'Transport',type:'Expense',color:'#d17a22',active:true},
+ {id:7,name:'Supplies',type:'Expense',color:'#3d8bb8',active:true},
+ {id:8,name:'Maintenance',type:'Expense',color:'#6b7a3a',active:true},
+ {id:9,name:'Salaries & honoraria',type:'Expense',color:'#8a4f7d',active:true},
+ {id:10,name:'Outreach',type:'Expense',color:'#2f8f8a',active:true},
+];
+const catName=id=>cats.find(c=>c.id===id)?.name||'—';
+const catColor=id=>cats.find(c=>c.id===id)?.color||'#999';
+let txns=[],nextId=1;
+const people=['thandi','pastor.james','sipho'];
+function add(date,type,cat,amount,desc,method,ref){if(date<=TODAY)txns.push({id:nextId++,date:iso(date),type,cat,amount,desc,method,ref:ref||'',by:people[Math.floor(rnd()*2)]})}
+for(let m=0;m<12;m++){
+  for(let d=1;d<=31;d++){const dt=new Date(2026,m,d);if(dt.getMonth()!==m)break;
+    if(dt.getDay()===0){add(dt,'Income',1,amt(2800,5400),'Sunday service offering','Cash','');
+      if(d<=7)add(dt,'Income',2,amt(14000,19500),'Tithes – first Sunday','EFT','TTH-'+(m+1)+'-'+d);}
+  }
+  add(new Date(2026,m,5),'Expense',5,amt(1500,2400),'Electricity – prepaid','EFT','ESK'+(4400+m));
+  add(new Date(2026,m,9),'Expense',5,amt(420,720),'Water & refuse – municipality','EFT','MUN'+(800+m));
+  add(new Date(2026,m,12),'Expense',6,amt(1200,2600),'Pastor & ministry transport','Cash','');
+  add(new Date(2026,m,17),'Expense',7,amt(450,1800),'Communion & cleaning supplies','Card','');
+  add(new Date(2026,m,25),'Expense',9,12000,'Pastor honorarium – '+MONTHS_L[m],'EFT','HON-'+(m+1));
+  if(rnd()<.55)add(new Date(2026,m,14),'Income',3,amt(1500,7500),rnd()<.5?'Building fund donation':'Special donation – member','EFT','');
+  if(rnd()<.4)add(new Date(2026,m,20),'Expense',8,amt(900,4800),rnd()<.5?'Roof gutter repairs':'Plumbing repair – hall','Cash','');
+  if(rnd()<.35)add(new Date(2026,m,22),'Income',4,amt(800,1600),'Hall hire – community event','Cash','');
+  if(rnd()<.45)add(new Date(2026,m,27),'Expense',10,amt(900,3200),'Community outreach – food parcels','Card','');
+}
+txns.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+
+// Database-backed state. The ASP.NET Core service stores this in SQLite.
+async function persistState(){
+  try{
+    const response=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({transactions:txns,categories:cats,users})});
+    if(!response.ok) throw new Error('Database save failed');
+    return true;
+  }catch(err){console.error(err);return false;}
+}
+function persistTransactions(){ return persistState(); }
+
+let users=[
+ {id:1,name:'Thandi Mokoena',username:'thandi',role:'Admin',active:true,last:'Today, 08:42'},
+ {id:2,name:'Pastor James Ndlovu',username:'pastor.james',role:'Treasurer',active:true,last:'Yesterday, 19:10'},
+ {id:3,name:'Sipho Dlamini',username:'sipho',role:'Treasurer',active:true,last:'3 Dec 2026'},
+ {id:4,name:'Grace Khumalo',username:'grace',role:'Viewer',active:true,last:'28 Nov 2026'},
+ {id:5,name:'Elder Peter Mahlangu',username:'peter.m',role:'Viewer',active:false,last:'14 Aug 2026'},
+];
+
+// Load the saved SQLite database before enabling the application.
+let databaseReady=false;
+const databaseInit=(async()=>{
+  try{
+    const response=await fetch('/api/state');
+    if(!response.ok) throw new Error('Could not read the database');
+    const saved=await response.json();
+    if(saved && saved.transactions){
+      txns=saved.transactions;
+      cats=saved.categories||cats;
+      users=saved.users||users;
+      nextId=Math.max(0,...txns.map(t=>Number(t.id)||0))+1;
+    }else{
+      await persistState();
+    }
+    databaseReady=true;
+    const note=document.getElementById('db-status');
+    if(note) note.textContent='Connected to the local SQLite database';
+  }catch(err){
+    console.error(err);
+    const note=document.getElementById('db-status');
+    if(note) note.textContent='Database connection failed. Start the app using RUN-LIVINGSTONE.bat.';
+  }
+})();
+/* ================= state ================= */
+const S={screen:'login',role:'Admin',view:'dashboard',
+  f:{q:'',type:'',cat:'',from:'',to:''},page:1,
+  rep:{type:'monthly',month:'2026-11',year:'2026'}};
+const can={
+  addTxn:()=>S.role!=='Viewer', editTxn:()=>S.role!=='Viewer', delTxn:()=>S.role==='Admin',
+  cats:()=>S.role==='Admin', users:()=>S.role==='Admin', backup:()=>S.role==='Admin'};
+const me=()=>({Admin:users[0],Treasurer:users[1],Viewer:users[3]})[S.role];
+
+/* ================= calculations ================= */
+const sum=(list,type)=>list.filter(t=>!type||t.type===type).reduce((s,t)=>s+t.amount,0);
+const inMonth=(ym)=>txns.filter(t=>t.date.startsWith(ym));
+const balanceBefore=d=>OPENING_BALANCE+sum(txns.filter(t=>t.date<d),'Income')-sum(txns.filter(t=>t.date<d),'Expense');
+
+/* ================= auth screens ================= */
+function renderLogin(){
+  root.innerHTML=`<div class="auth">
+  <div class="auth-hero">
+    <div class="brand"><div class="brand-mark">✝</div><div class="brand-name">LivingStone<small>Christian Church</small></div></div>
+    <div><h2>Let all things be done decently and in order. " 1 Corithians 14:40.</h2>
+      <p>Record offerings, tithes and expenses, see where every rand goes, and produce council-ready statements in one click.</p>
+      <div class="auth-points">
+        <div><i>${ic('check','width=12 height=12')}</i>Monthly & annual statements as PDF or Excel</div>
+        <div><i>${ic('check','width=12 height=12')}</i>Separate logins for Admin, Treasurer and Viewers</div>
+        <div><i>${ic('check','width=12 height=12')}</i>Automatic daily backups on this laptop</div>
+      </div></div>
+    <div class="small" id="db-status" style="color:#8ea0b6">Connecting to local SQLite database…</div>
+  </div>
+  <div class="auth-form"><form class="auth-card" onsubmit="event.preventDefault();doLogin()">
+    <h1>Welcome back</h1><p class="sub">Sign in to the finance system</p>
+    <div class="field"><label>Username</label><input class="input" id="lu" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input class="input" id="lp" type="password" placeholder="••••••••" autocomplete="current-password">
+      <div class="hint">Local demonstration sign-in. Configure real account security before using actual church financial data.</div></div>
+    <div id="lerr" class="field err hidden"></div>
+    <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+    <p class="small muted" style="margin-top:18px;display:flex;gap:8px;align-items:center">${ic('lock','width=14 height=14')} Account locks for 15 minutes after 5 wrong attempts.</p>
+  </form></div></div>`;
+  setTimeout(()=>$('#lp').focus());
+}
+function doLogin(){
+  if(!$('#lu').value.trim()||!$('#lp').value){const e=$('#lerr');e.textContent='Enter your username and password.';e.classList.remove('hidden');return}
+  S.screen='changepw';renderChangePw();
+}
+function renderChangePw(){
+  root.innerHTML=`<div class="auth"><div class="auth-hero">
+    <div class="brand"><div class="brand-mark">✝</div><div class="brand-name">LivingStone<small>Christian Church</small></div></div>
+    <div><h2>Set your own password</h2><p>You signed in with a temporary password from the administrator. Choose a new one only you know.</p></div><div></div></div>
+  <div class="auth-form"><form class="auth-card" onsubmit="event.preventDefault();doChangePw()">
+    <div class="callout info" style="margin-bottom:20px">${ic('shield')}<div>First sign-in: for security you must change your temporary password.</div></div>
+    <div class="field"><label>New password</label><input class="input" id="p1" type="password" oninput="pwCheck()"></div>
+    <div class="pw-rules" id="rules"></div>
+    <div class="field"><label>Confirm new password</label><input class="input" id="p2" type="password" oninput="pwCheck()"></div>
+    <div id="perr" class="field err hidden"></div>
+    <button class="btn btn-primary btn-block" type="submit">Save and continue</button>
+    
+  </form></div></div>`;pwCheck();
+}
+function pwCheck(){const v=$('#p1').value,c=$('#p2').value;
+  const r=[[v.length>=8,'At least 8 characters'],[/[A-Z]/.test(v)&&/[a-z]/.test(v),'Upper and lower case letters'],[/\d/.test(v),'At least one number'],[v&&v===c,'Both passwords match']];
+  $('#rules').innerHTML=r.map(([ok,t])=>`<div class="${ok?'ok':''}">${ic(ok?'check':'x','width=13 height=13')} ${t}</div>`).join('');return r.every(x=>x[0])}
+function doChangePw(){if(!pwCheck()){const e=$('#perr');e.textContent='Please meet all the password rules.';e.classList.remove('hidden');return}toast('Password updated for this session.');enterApp()}
+function enterApp(){S.screen='app';renderShell()}
+
+/* ================= shell ================= */
+const NAV=[
+ {id:'dashboard',label:'Dashboard',icon:'dash'},
+ {id:'transactions',label:'Transactions',icon:'txn'},
+ {id:'reports',label:'Reports',icon:'rep'},
+ {sec:'Administration'},
+ {id:'categories',label:'Categories',icon:'cat',show:()=>S.role!=='Viewer'},
+ {id:'users',label:'Users',icon:'users',show:can.users},
+ {id:'backup',label:'Backup & restore',icon:'backup',show:can.backup},
+];
+const TITLES={dashboard:'Dashboard',transactions:'Transactions',reports:'Reports',categories:'Categories',users:'Users',backup:'Backup & restore'};
+function renderShell(){
+  const u=me();
+  root.innerHTML=`<div class="shell">
+  <aside class="side" id="side">
+    <div class="brand"><div class="brand-mark">✝</div><div class="brand-name">LivingStone<small>Finance</small></div></div>
+    <nav class="nav">${NAV.map(n=>n.sec?(NAV.some(x=>!x.sec&&NAV.indexOf(x)>NAV.indexOf(n)&&(!x.show||x.show()))?`<div class="nav-label">${n.sec}</div>`:'')
+      :(!n.show||n.show())?`<a class="${S.view===n.id?'active':''}" onclick="go('${n.id}')">${ic(n.icon)}${n.label}</a>`:'').join('')}</nav>
+    <div class="side-foot">Data stored on this laptop<br>Last backup: today 06:00</div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="icon-btn burger" onclick="side.classList.toggle('open')">${ic('menu')}</button>
+      <h1>${TITLES[S.view]}</h1><div class="spacer"></div>
+      <label class="role-switch" title="Prototype only: preview what each role can see"><span>Preview as</span>
+        <select onchange="S.role=this.value;if(!allowed(S.view))S.view='dashboard';renderShell()">
+          ${['Admin','Treasurer','Viewer'].map(r=>`<option ${S.role===r?'selected':''}>${r}</option>`).join('')}</select></label>
+      <div class="user-chip" onclick="toggleMenu(event)">
+        <div class="avatar">${u.name.split(' ').filter(w=>w[0]===w[0].toUpperCase()).slice(-2).map(w=>w[0]).join('')}</div>
+        <div class="who"><div class="nm">${esc(u.name)}</div><div class="rl">${S.role}</div></div>
+        <div class="menu hidden" id="umenu">
+          <button onclick="openChangePw()">${ic('key')}Change password</button>
+          <button onclick="S.screen='login';renderLogin()">${ic('out')}Sign out</button>
+        </div></div>
+    </header>
+    <div class="content" id="view"></div>
+  </div></div>`;
+  renderView();
+}
+function allowed(v){const n=NAV.find(x=>x.id===v);return !n.show||n.show()}
+function go(v){S.view=v;renderShell();window.scrollTo(0,0)}
+function toggleMenu(e){e.stopPropagation();$('#umenu').classList.toggle('hidden')}
+document.addEventListener('click',e=>{const m=$('#umenu');if(m)m.classList.add('hidden');const s=$('#side');if(s&&s.classList.contains('open')&&!s.contains(e.target)&&!e.target.closest('.burger'))s.classList.remove('open')});
+function renderView(){({dashboard:vDash,transactions:vTxns,reports:vReports,categories:vCats,users:vUsers,backup:vBackup})[S.view]()}
+
+/* ================= dashboard ================= */
+function vDash(){
+  const ym=iso(TODAY).slice(0,7),prev='2026-11';
+  const yInc=sum(txns,'Income'),yExp=sum(txns,'Expense'),bal=OPENING_BALANCE+yInc-yExp;
+  const mInc=sum(inMonth(prev),'Income'),mExp=sum(inMonth(prev),'Expense');
+  const pInc=sum(inMonth('2026-10'),'Income'),pExp=sum(inMonth('2026-10'),'Expense');
+  const d=(a,b)=>{const p=Math.round((a-b)/b*100);return `<span class="${p>=0?'up':'down'}">${p>=0?'▲':'▼'} ${Math.abs(p)}%</span>`};
+  const months=MONTHS.map((m,i)=>{const l=inMonth('2026-'+pad(i+1));return{m,inc:sum(l,'Income'),exp:sum(l,'Expense')}});
+  const exCats=cats.filter(c=>c.type==='Expense').map(c=>({c,v:sum(txns.filter(t=>t.cat===c.id))})).sort((a,b)=>b.v-a.v);
+  const maxC=exCats[0].v;
+  view.innerHTML=`
+  <div class="grid kpis">
+    <div class="card kpi feature"><div class="lbl"><i>${ic('wallet')}</i>Available balance</div><div class="val">${R(bal)}</div><div class="delta">As at ${nice(iso(TODAY))}</div></div>
+    <div class="card kpi"><div class="lbl"><i style="background:var(--green-soft);color:var(--green)">${ic('up')}</i>Income · November</div><div class="val">${R(mInc)}</div><div class="delta">${d(mInc,pInc)} vs October</div></div>
+    <div class="card kpi"><div class="lbl"><i style="background:var(--red-soft);color:var(--red)">${ic('down')}</i>Expenses · November</div><div class="val">${R(mExp)}</div><div class="delta">${d(mExp,pExp)} vs October</div></div>
+    <div class="card kpi"><div class="lbl"><i style="background:var(--gold-soft);color:var(--gold-2)">${ic('cal')}</i>Year to date (2026)</div><div class="val">${R(yInc-yExp)}</div><div class="delta">surplus · ${R(yInc)} in, ${R(yExp)} out</div></div>
+  </div>
+  <div class="grid two" style="margin-top:16px">
+    <div class="card"><div class="card-h"><h3>Income vs expenses</h3><span class="sub">2026, by month</span><div class="spacer"></div>
+      <div class="legend"><span><b style="background:var(--navy-3)"></b>Income</span><span><b style="background:var(--gold)"></b>Expenses</span></div></div>
+      <div class="card-b">${barChart(months)}</div></div>
+    <div class="card"><div class="card-h"><h3>Where the money went</h3><span class="sub">2026</span></div>
+      <div class="card-b bars-list">${exCats.map(x=>`<div class="bl-row"><div class="bl-top"><span>${x.c.name}</span><span>${R(x.v)}</span></div>
+        <div class="bl-track"><div class="bl-fill" style="width:${x.v/maxC*100}%;background:${x.c.color}"></div></div></div>`).join('')}</div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="card-h"><h3>Recent transactions</h3><div class="spacer"></div>
+    ${can.addTxn()?`<button class="btn btn-gold btn-sm" onclick="openTxn()">${ic('plus')}Add transaction</button>`:''}
+    <button class="btn btn-ghost btn-sm" onclick="go('transactions')">View all</button></div>
+    <div class="tbl-wrap">${txnTable(txns.slice(0,6),false)}</div></div>`;
+}
+function barChart(data){
+  const W=720,H=260,pl=48,pb=28,pt=10,max=Math.ceil(Math.max(...data.flatMap(d=>[d.inc,d.exp]))/10000)*10000;
+  const cw=(W-pl)/data.length,bw=Math.min(16,cw/3.2),y=v=>pt+(H-pt-pb)*(1-v/max);
+  let g='';for(let i=0;i<=4;i++){const v=max/4*i;g+=`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#8893a0">${Rk(v)}</text>`}
+  const bars=data.map((d,i)=>{const x=pl+cw*i+cw/2;const fut=d.inc===0&&d.exp===0;
+    return `<g><title>${MONTHS_L[i]}: income ${R(d.inc)}, expenses ${R(d.exp)}</title>
+    <rect x="${x-bw-1.5}" y="${y(d.inc)}" width="${bw}" height="${H-pb-y(d.inc)}" rx="3" fill="#2a4568"/>
+    <rect x="${x+1.5}" y="${y(d.exp)}" width="${bw}" height="${H-pb-y(d.exp)}" rx="3" fill="#c6a45b"/>
+    <text x="${x}" y="${H-8}" text-anchor="middle" font-size="11" fill="${fut?'#b8c0ca':'#66727f'}">${d.m}</text></g>`}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}${bars}</svg>`;
+}
+
+/* ================= transactions ================= */
+function txnTable(list,actions=true){
+  if(!list.length)return `<div class="empty">No transactions match these filters.</div>`;
+  return `<table><thead><tr><th>Date</th><th>Description</th><th class="hide-sm">Category</th><th class="hide-sm">Method</th><th class="hide-sm">Captured by</th><th class="num">Amount</th>${actions&&can.editTxn()?'<th></th>':''}</tr></thead><tbody>
+  ${list.map(t=>`<tr><td class="small" style="white-space:nowrap">${nice(t.date)}</td>
+    <td class="desc-cell"><div class="d1">${esc(t.desc)}</div><div class="d2">${t.ref?'Ref '+esc(t.ref):''}</div></td>
+    <td class="hide-sm"><span class="badge" style="background:${catColor(t.cat)}18;color:${catColor(t.cat)}">${esc(catName(t.cat))}</span></td>
+    <td class="hide-sm small">${t.method}</td><td class="hide-sm small muted">${t.by}</td>
+    <td class="num ${t.type==='Income'?'amt-in':'amt-out'}">${t.type==='Income'?'+':'−'} ${R(t.amount)}</td>
+    ${actions&&can.editTxn()?`<td class="num" style="width:80px"><button class="icon-btn" title="Edit" onclick="openTxn(${t.id})">${ic('edit')}</button>${can.delTxn()?`<button class="icon-btn danger" title="Delete" onclick="delTxn(${t.id})">${ic('trash')}</button>`:''}</td>`:''}</tr>`).join('')}
+  </tbody></table>`;
+}
+function filtered(){const f=S.f,q=f.q.toLowerCase();
+  return txns.filter(t=>(!f.type||t.type===f.type)&&(!f.cat||t.cat===+f.cat)&&(!f.from||t.date>=f.from)&&(!f.to||t.date<=f.to)&&(!q||(t.desc+' '+t.ref+' '+catName(t.cat)).toLowerCase().includes(q)))}
+function vTxns(){
+  view.innerHTML=`<div class="card">
+   <div class="card-h"><h3>All transactions</h3><div class="spacer"></div>
+     <button class="btn btn-ghost btn-sm" onclick="toast('Real system: downloads the filtered list as Excel (.xlsx)')">${ic('xls')}Export</button>
+     ${can.addTxn()?`<button class="btn btn-gold btn-sm" onclick="openTxn()">${ic('plus')}Add transaction</button>`:''}</div>
+   <div class="filters">
+     <div class="field"><label>Search</label><input class="input" placeholder="Description, reference, category…" value="${esc(S.f.q)}" oninput="S.f.q=this.value;S.page=1;txnBody()"></div>
+     <div class="field"><label>Type</label><select class="input" onchange="S.f.type=this.value;S.page=1;txnBody()"><option value="">All</option>${['Income','Expense'].map(x=>`<option ${S.f.type===x?'selected':''}>${x}</option>`).join('')}</select></div>
+     <div class="field"><label>Category</label><select class="input" onchange="S.f.cat=this.value;S.page=1;txnBody()"><option value="">All categories</option>${cats.map(c=>`<option value="${c.id}" ${+S.f.cat===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+     <div class="field"><label>From</label><input class="input" type="date" value="${S.f.from}" onchange="S.f.from=this.value;S.page=1;txnBody()"></div>
+     <div class="field"><label>To</label><input class="input" type="date" value="${S.f.to}" onchange="S.f.to=this.value;S.page=1;txnBody()"></div>
+     <button class="btn btn-ghost" onclick="S.f={q:'',type:'',cat:'',from:'',to:''};S.page=1;vTxns()">Clear</button>
+   </div><div id="tbody"></div></div>`;
+  txnBody();
+}
+function txnBody(){
+  const l=filtered(),per=15,pages=Math.max(1,Math.ceil(l.length/per));S.page=Math.min(S.page,pages);
+  const inc=sum(l,'Income'),exp=sum(l,'Expense');
+  $('#tbody').innerHTML=`<div class="summary-strip"><span>${l.length} transactions</span><span>Income <b class="amt-in">${R(inc)}</b></span><span>Expenses <b class="amt-out">${R(exp)}</b></span><span>Net <b>${R(inc-exp)}</b></span></div>
+   <div class="tbl-wrap">${txnTable(l.slice((S.page-1)*per,S.page*per))}</div>
+   <div class="pager"><span>Page ${S.page} of ${pages}</span><div class="spacer"></div>
+     <button class="btn btn-ghost btn-sm" ${S.page<=1?'disabled':''} onclick="S.page--;txnBody()">Previous</button>
+     <button class="btn btn-ghost btn-sm" ${S.page>=pages?'disabled':''} onclick="S.page++;txnBody()">Next</button></div>`;
+}
+function openTxn(id){
+  const t=id?txns.find(x=>x.id===id):{date:iso(TODAY),type:'Income',cat:1,amount:'',desc:'',method:'Cash',ref:''};
+  modal(`<div class="modal-h"><h3>${id?'Edit transaction':'Add transaction'}</h3><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">${ic('x')}</button></div>
+  <form onsubmit="event.preventDefault();saveTxn(${id||0})"><div class="modal-b">
+    <div class="field"><label>Type</label><div class="seg" id="tt">
+      <button type="button" class="inc ${t.type==='Income'?'on':''}" onclick="setType('Income')">Money in (income)</button>
+      <button type="button" class="exp ${t.type==='Expense'?'on':''}" onclick="setType('Expense')">Money out (expense)</button></div></div>
+    <div class="row2"><div class="field"><label>Date *</label><input class="input" type="date" id="fd" value="${t.date}" max="${iso(TODAY)}"></div>
+      <div class="field"><label>Amount (R) *</label><input class="input" type="number" id="fa" min="0.01" step="0.01" placeholder="0.00" value="${t.amount}"></div></div>
+    <div class="field"><label>Description *</label><input class="input" id="fdesc" placeholder="e.g. Sunday service offering" value="${esc(t.desc)}"></div>
+    <div class="row3"><div class="field"><label>Category *</label><select class="input" id="fc"></select></div>
+      <div class="field"><label>Paid by</label><select class="input" id="fm">${['Cash','EFT','Card'].map(m=>`<option ${t.method===m?'selected':''}>${m}</option>`).join('')}</select></div>
+      <div class="field"><label>Reference</label><input class="input" id="fr" placeholder="Optional" value="${esc(t.ref)}"></div></div>
+    <div id="ferr" class="callout warn hidden">${ic('warn')}<div></div></div>
+    ${id?`<p class="small muted" style="margin:8px 0 0">Captured by ${t.by}. Changes are recorded with your name and the time.</p>`:''}
+  </div><div class="modal-f"><button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" type="submit">${id?'Save changes':'Save transaction'}</button></div></form>`);
+  window._type=t.type;fillCats(t.cat);
+}
+function setType(tp){window._type=tp;document.querySelectorAll('#tt button').forEach(b=>b.classList.toggle('on',b.textContent.includes(tp==='Income'?'in':'out')));fillCats()}
+function fillCats(sel){$('#fc').innerHTML=cats.filter(c=>c.type===window._type&&c.active).map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name)}</option>`).join('')}
+function saveTxn(id){
+  const d=$('#fd').value,a=+$('#fa').value,ds=$('#fdesc').value.trim(),errs=[];
+  ['#fd','#fa','#fdesc'].forEach(s=>$(s).classList.remove('invalid'));
+  if(!d){errs.push('Choose a date.');$('#fd').classList.add('invalid')}
+  if(!(a>0)){errs.push('Amount must be more than R0.');$('#fa').classList.add('invalid')}
+  if(!ds){errs.push('Add a short description.');$('#fdesc').classList.add('invalid')}
+  if(errs.length){const e=$('#ferr');e.querySelector('div').innerHTML=errs.join('<br>');e.classList.remove('hidden');return}
+  const rec={date:d,type:window._type,cat:+$('#fc').value,amount:Math.round(a*100)/100,desc:ds,method:$('#fm').value,ref:$('#fr').value.trim()};
+  if(id)Object.assign(txns.find(x=>x.id===id),rec);else txns.push({id:nextId++,...rec,by:me().username});
+  txns.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  closeModal();
+  toast('Saving transaction to the database…');
+  persistTransactions().then(stored=>{
+    toast(stored?(id?'Transaction updated in the database':'Transaction saved in the database'):'Could not save. Check that the application is running.');
+    renderView();
+  });
+}
+function delTxn(id){const t=txns.find(x=>x.id===id);
+  confirmBox('Delete transaction?',`<b>${esc(t.desc)}</b> · ${nice(t.date)} · ${R(t.amount)}<br><span class="muted small">Only administrators can delete. This will be recorded in the log.</span>`,'Delete',()=>{txns=txns.filter(x=>x.id!==id);persistTransactions().then(ok=>{toast(ok?'Transaction deleted':'Database save failed');renderView()})})}
+
+/* ================= reports ================= */
+const REPS=[
+ {id:'monthly',icon:'cal',t:'Monthly statement',d:'Income and expenses for one month, with opening and closing balance'},
+ {id:'annual',icon:'rep',t:'Annual / AGM statement',d:'Full year by category, month by month, for the church council'},
+ {id:'category',icon:'pie',t:'Category breakdown',d:'Where the money came from and where it went'},
+ {id:'listing',icon:'list',t:'Transaction listing',d:'Every entry in the period, for audit or checking'},
+];
+function vReports(){
+  const r=S.rep,monthOpts=[...Array(12)].map((_,i)=>`2026-${pad(i+1)}`).filter(m=>m<=iso(TODAY).slice(0,7)).reverse();
+  view.innerHTML=`<div class="grid rep">
+   <div class="card"><div class="card-h"><h3>Choose a report</h3></div><div class="card-b">
+     <div class="rep-types">${REPS.map(x=>`<div class="rep-type ${r.type===x.id?'on':''}" onclick="S.rep.type='${x.id}';vReports()"><i>${ic(x.icon)}</i><div><b>${x.t}</b><span>${x.d}</span></div></div>`).join('')}</div>
+     <div class="field" style="margin-top:18px"><label>Period</label>
+      ${r.type==='monthly'||r.type==='listing'?`<select class="input" onchange="S.rep.month=this.value;vReports()">${monthOpts.map(m=>`<option value="${m}" ${r.month===m?'selected':''}>${MONTHS_L[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join('')}</select>`
+      :`<select class="input"><option>2026 (Jan – Dec)</option><option disabled>2025 (no data in prototype)</option></select>`}</div>
+     <div style="display:grid;gap:8px;margin-top:6px">
+      <button class="btn btn-primary" onclick="toast('Real system: downloads a print-ready PDF of this report')">${ic('pdf')}Download PDF</button>
+      <button class="btn btn-ghost" onclick="toast('Real system: downloads this report as an Excel workbook')">${ic('xls')}Export to Excel</button>
+      <button class="btn btn-ghost" onclick="window.print()">${ic('print')}Print</button></div>
+   </div></div>
+   <div class="paper-wrap"><div class="paper">${({monthly:repMonthly,annual:repAnnual,category:repCategory,listing:repListing})[r.type]()}</div></div>
+  </div>`;
+}
+const head=(t,p)=>`<div class="paper-head"><div class="ch">LIVINGSTONE CHRISTIAN CHURCH<small>Financial records</small></div><div class="ttl"><b>${t}</b><span>${p}</span></div></div>`;
+const foot=()=>`<div class="sign"><div>Prepared by: ${esc(me().name)} (${S.role})</div><div>Approved by (Church Council)</div></div><div class="paper-foot">Generated ${nice(iso(TODAY))} · LivingStone Finance</div>`;
+function catRows(list,type){return cats.filter(c=>c.type===type).map(c=>({c,v:sum(list.filter(t=>t.cat===c.id))})).filter(x=>x.v>0)}
+function repMonthly(){
+  const ym=S.rep.month,l=inMonth(ym),open=balanceBefore(ym+'-01'),inc=sum(l,'Income'),exp=sum(l,'Expense');
+  const mn=MONTHS_L[+ym.slice(5)-1]+' '+ym.slice(0,4);
+  return head('Monthly Financial Statement',mn)+`<table class="st">
+   <tr><td><b>Opening balance</b> <span class="muted small">(1 ${mn})</span></td><td class="num"></td><td class="num"><b>${R(open)}</b></td></tr>
+   <tr class="sec"><td colspan="3">Income</td></tr>
+   ${catRows(l,'Income').map(x=>`<tr class="ind"><td>${x.c.name}</td><td class="num">${R(x.v)}</td><td></td></tr>`).join('')}
+   <tr class="tot"><td>Total income</td><td></td><td class="num amt-in">${R(inc)}</td></tr>
+   <tr class="sec"><td colspan="3">Expenses</td></tr>
+   ${catRows(l,'Expense').map(x=>`<tr class="ind"><td>${x.c.name}</td><td class="num">${R(x.v)}</td><td></td></tr>`).join('')}
+   <tr class="tot"><td>Total expenses</td><td></td><td class="num amt-out">(${R(exp)})</td></tr>
+   <tr><td style="padding-top:14px">Surplus / (deficit) for the month</td><td></td><td class="num" style="padding-top:14px"><b>${inc-exp<0?'('+R(exp-inc)+')':R(inc-exp)}</b></td></tr>
+   <tr class="grand"><td>Closing balance</td><td></td><td class="num">${R(open+inc-exp)}</td></tr></table>`+foot();
+}
+function repAnnual(){
+  const ms=[...Array(12)].map((_,i)=>inMonth('2026-'+pad(i+1)));
+  const row=(c)=>`<tr class="ind"><td>${c.name}</td>${ms.map(l=>`<td class="num">${Rk(sum(l.filter(t=>t.cat===c.id)))}</td>`).join('')}<td class="num"><b>${R(sum(txns.filter(t=>t.cat===c.id)))}</b></td></tr>`;
+  const tot=(tp)=>`<tr class="tot"><td>Total ${tp.toLowerCase()}</td>${ms.map(l=>`<td class="num">${Rk(sum(l,tp))}</td>`).join('')}<td class="num">${R(sum(txns,tp))}</td></tr>`;
+  const inc=sum(txns,'Income'),exp=sum(txns,'Expense');
+  return head('Annual Financial Statement','1 January – 31 December 2026')+`
+  <p class="small muted" style="margin-top:-6px">Monthly columns in thousands of rand (R k). Year total in rand.</p>
+  <div style="overflow:auto"><table class="st" style="font-size:11.5px;min-width:820px"><tr><td></td>${MONTHS.map(m=>`<td class="num muted">${m}</td>`).join('')}<td class="num muted">Year</td></tr>
+  <tr class="sec"><td colspan="14">Income</td></tr>${cats.filter(c=>c.type==='Income').map(row).join('')}${tot('Income')}
+  <tr class="sec"><td colspan="14">Expenses</td></tr>${cats.filter(c=>c.type==='Expense').map(row).join('')}${tot('Expense')}</table></div>
+  <table class="st" style="margin-top:14px;max-width:420px;margin-left:auto">
+   <tr><td>Opening balance (1 Jan 2026)</td><td class="num">${R(OPENING_BALANCE)}</td></tr>
+   <tr><td>Add: total income</td><td class="num">${R(inc)}</td></tr><tr><td>Less: total expenses</td><td class="num">(${R(exp)})</td></tr>
+   <tr class="grand"><td>Balance to date</td><td class="num">${R(OPENING_BALANCE+inc-exp)}</td></tr></table>`+foot();
+}
+function repCategory(){
+  const block=tp=>{const rows=catRows(txns,tp).sort((a,b)=>b.v-a.v),t=sum(txns,tp),mx=rows[0].v;
+    return `<tr class="sec"><td colspan="4">${tp==='Income'?'Income sources':'Expenses'}</td></tr>`+rows.map(x=>`<tr class="ind"><td>${x.c.name}</td><td style="width:38%"><span class="mini-bar" style="width:${x.v/mx*100}%;background:${x.c.color}"></span></td><td class="num muted">${(x.v/t*100).toFixed(1)}%</td><td class="num">${R(x.v)}</td></tr>`).join('')+`<tr class="tot"><td>Total</td><td></td><td class="num">100%</td><td class="num">${R(t)}</td></tr>`};
+  return head('Category Breakdown','Year to date 2026')+`<table class="st">${block('Income')}${block('Expense')}</table>`+foot();
+}
+function repListing(){
+  const ym=S.rep.month,l=[...inMonth(ym)].sort((a,b)=>a.date.localeCompare(b.date));let bal=balanceBefore(ym+'-01');
+  return head('Transaction Listing',MONTHS_L[+ym.slice(5)-1]+' '+ym.slice(0,4))+`<table class="st" style="font-size:12px">
+   <tr style="color:var(--muted)"><td>Date</td><td>Description</td><td>Category</td><td class="num">In</td><td class="num">Out</td><td class="num">Balance</td></tr>
+   <tr><td></td><td><i>Opening balance</i></td><td></td><td></td><td></td><td class="num">${R(bal)}</td></tr>
+   ${l.map(t=>{bal+=t.type==='Income'?t.amount:-t.amount;return `<tr style="border-top:1px solid #f0f2f4"><td style="white-space:nowrap">${nice(t.date)}</td><td>${esc(t.desc)}</td><td>${catName(t.cat)}</td><td class="num">${t.type==='Income'?R(t.amount):''}</td><td class="num">${t.type==='Expense'?R(t.amount):''}</td><td class="num">${R(bal)}</td></tr>`}).join('')}
+   <tr class="grand"><td colspan="3">Closing balance</td><td class="num">${R(sum(l,'Income'))}</td><td class="num">${R(sum(l,'Expense'))}</td><td class="num">${R(bal)}</td></tr></table>`+foot();
+}
+
+/* ================= categories ================= */
+function vCats(){
+  const col=tp=>`<div class="card"><div class="card-h"><h3>${tp==='Income'?'Income categories':'Expense categories'}</h3><div class="spacer"></div>
+    ${can.cats()?`<button class="btn btn-ghost btn-sm" onclick="openCat(0,'${tp}')">${ic('plus')}Add</button>`:''}</div>
+    ${cats.filter(c=>c.type===tp).map(c=>{const l=txns.filter(t=>t.cat===c.id);return `<div class="cat-item" style="${c.active?'':'opacity:.55'}"><span class="cat-dot" style="background:${c.color}"></span>
+      <div><div class="nm">${esc(c.name)} ${c.active?'':'<span class="badge b-disabled">Hidden</span>'}</div><div class="meta">${l.length} transactions · ${R(sum(l))} this year</div></div><div class="spacer"></div>
+      ${can.cats()?`<button class="icon-btn" onclick="openCat(${c.id})">${ic('edit')}</button>`:''}</div>`}).join('')}</div>`;
+  view.innerHTML=`${can.cats()?'':`<div class="callout info" style="margin-bottom:16px">${ic('info')}<div>Only administrators can add or change categories.</div></div>`}
+  <div class="grid cat-grid">${col('Income')}${col('Expense')}</div>`;
+}
+function openCat(id,tp){const c=id?cats.find(x=>x.id===id):{name:'',type:tp,active:true,color:'#2a4568'};
+  modal(`<div class="modal-h"><h3>${id?'Edit category':'New '+c.type.toLowerCase()+' category'}</h3><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">${ic('x')}</button></div>
+  <div class="modal-b"><div class="field"><label>Name</label><input class="input" id="cn" value="${esc(c.name)}" placeholder="e.g. Youth ministry"></div>
+   <div class="row2"><div class="field"><label>Colour</label><input class="input" type="color" id="cc" value="${c.color}" style="height:42px;padding:4px"></div>
+   ${id?`<div class="field"><label>Status</label><select class="input" id="ca"><option value="1" ${c.active?'selected':''}>Active</option><option value="0" ${c.active?'':'selected'}>Hidden (keep history)</option></select></div>`:''}</div>
+   <p class="small muted">Categories with transactions can be hidden but not deleted, so old reports stay correct.</p></div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveCat(${id||0},'${c.type}')">Save</button></div>`)}
+function saveCat(id,tp){const n=$('#cn').value.trim();if(!n){$('#cn').classList.add('invalid');return}
+  if(id)Object.assign(cats.find(c=>c.id===id),{name:n,color:$('#cc').value,active:$('#ca').value==='1'});
+  else cats.push({id:Math.max(...cats.map(c=>c.id))+1,name:n,type:tp,color:$('#cc').value,active:true});closeModal();persistState().then(ok=>{toast(ok?'Category saved to database':'Could not save category');vCats()})}
+
+/* ================= users ================= */
+function vUsers(){
+  view.innerHTML=`<div class="card"><div class="card-h"><h3>User accounts</h3><span class="sub">${users.filter(u=>u.active).length} active</span><div class="spacer"></div>
+    <button class="btn btn-gold btn-sm" onclick="openUser()">${ic('plus')}Add user</button></div>
+   <div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th class="hide-sm">Status</th><th class="hide-sm">Last sign-in</th><th></th></tr></thead><tbody>
+   ${users.map(u=>`<tr><td><div style="display:flex;gap:10px;align-items:center"><div class="avatar" style="width:30px;height:30px;font-size:11px">${u.name.split(' ').slice(-2).map(w=>w[0]).join('')}</div><b style="font-weight:600">${esc(u.name)}</b></div></td>
+     <td class="muted">${esc(u.username)}</td><td><span class="badge b-${u.role.toLowerCase()}">${u.role}</span></td>
+     <td class="hide-sm"><span class="badge ${u.active?'b-active':'b-disabled'}">${u.active?'Active':'Disabled'}</span></td><td class="hide-sm small muted">${u.last}</td>
+     <td class="num" style="white-space:nowrap"><button class="icon-btn" title="Edit" onclick="openUser(${u.id})">${ic('edit')}</button><button class="icon-btn" title="Reset password" onclick="resetPw(${u.id})">${ic('key')}</button></td></tr>`).join('')}
+   </tbody></table></div></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:16px">
+   ${[['Admin','b-admin','Everything: transactions, delete, categories, users, backup & restore.'],['Treasurer','b-treasurer','Add and edit transactions, view all reports. Cannot delete or manage users.'],['Viewer','b-viewer','Read only: dashboard, transactions and reports. For pastor/council members.']]
+     .map(([r,b,t])=>`<div class="card card-b"><span class="badge ${b}">${r}</span><p class="small muted" style="margin:8px 0 0">${t}</p></div>`).join('')}</div>`;
+}
+function openUser(id){const u=id?users.find(x=>x.id===id):{name:'',username:'',role:'Viewer',active:true};
+  modal(`<div class="modal-h"><h3>${id?'Edit user':'Add user'}</h3><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">${ic('x')}</button></div>
+  <div class="modal-b"><div class="field"><label>Full name</label><input class="input" id="un" value="${esc(u.name)}"></div>
+   <div class="row2"><div class="field"><label>Username</label><input class="input" id="uu" value="${esc(u.username)}" ${id?'disabled':''}></div>
+    <div class="field"><label>Role</label><select class="input" id="ur">${['Admin','Treasurer','Viewer'].map(r=>`<option ${u.role===r?'selected':''}>${r}</option>`).join('')}</select></div></div>
+   ${id?`<div class="field"><label>Status</label><select class="input" id="ua"><option value="1" ${u.active?'selected':''}>Active</option><option value="0" ${u.active?'':'selected'}>Disabled (cannot sign in)</option></select></div>`
+   :`<div class="callout info">${ic('key')}<div>A temporary password will be generated. The user must change it on first sign-in.</div></div>`}</div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveUser(${id||0})">${id?'Save':'Create user'}</button></div>`)}
+function saveUser(id){const n=$('#un').value.trim(),un=$('#uu').value.trim();if(!n||!un){toast('Name and username are required');return}
+  if(id){Object.assign(users.find(u=>u.id===id),{name:n,role:$('#ur').value,active:$('#ua').value==='1'});closeModal();persistState().then(ok=>{toast(ok?'User updated in database':'Could not save user');vUsers()})}
+  else{users.push({id:Math.max(0,...users.map(u=>u.id))+1,name:n,username:un,role:$('#ur').value,active:true,last:'Never'});closeModal();persistState().then(ok=>{if(ok)showTempPw(un);else toast('Could not save user')})}}
+function resetPw(id){const u=users.find(x=>x.id===id);confirmBox('Reset password?',`A new temporary password will be created for <b>${esc(u.name)}</b>.`,'Reset',()=>showTempPw(u.username),'btn-primary')}
+function showTempPw(un){modal(`<div class="modal-h"><h3>Temporary password</h3></div><div class="modal-b">
+  <p>Give this password to <b>${esc(un)}</b>. They will be asked to change it when they sign in.</p>
+  <div style="font:600 22px Consolas,monospace;letter-spacing:.1em;background:var(--gold-soft);padding:14px;border-radius:9px;text-align:center">Stone-${Math.floor(1000+rnd()*8999)}-Kq</div>
+  <p class="small muted">It is shown only once.</p></div><div class="modal-f"><button class="btn btn-primary" onclick="closeModal();vUsers()">Done</button></div>`,'sm')}
+
+/* ================= backup ================= */
+function vBackup(){
+  const bks=[...Array(6)].map((_,i)=>{const d=new Date(TODAY);d.setDate(d.getDate()-i);return d});
+  view.innerHTML=`<div class="grid bk-grid">
+   <div class="card"><div class="card-b"><div class="bk-hero"><i>${ic('shield')}</i><div><b style="font-size:16px">Your data is backed up</b><div class="small muted">Automatic backup every day at 06:00 · last 30 kept on this laptop</div></div></div>
+     <div class="callout ok" style="margin-top:16px">${ic('check')}<div>Last backup: <b>today, 06:00</b> · ${txns.length} transactions · ${users.length} users</div></div>
+     <button class="btn btn-primary btn-block" style="margin-top:16px" onclick="downloadDatabaseBackup()">${ic('dl')}Download backup now (to USB)</button>
+     <p class="small muted" style="margin-bottom:0">Copy a backup to a USB stick at least once a month and keep it away from the laptop.</p></div></div>
+   <div class="card"><div class="card-h"><h3>Recent automatic backups</h3></div>
+     <div class="tbl-wrap"><table><tbody>${bks.map((d,i)=>`<tr><td>${ic('backup','width=15 height=15 style="vertical-align:-3px;color:#8893a0"')} ${nice(iso(d))}, 06:00</td><td class="small muted hide-sm">${(412-i*3)} KB</td>
+       <td class="num"><button class="btn btn-ghost btn-sm" onclick="restoreConfirm('${nice(iso(d))}')">Restore</button></td></tr>`).join('')}</tbody></table></div></div>
+   <div class="card"><div class="card-h"><h3>Restore from a file</h3></div><div class="card-b">
+     <div class="drop" onclick="toast('Restore is not enabled in this build yet')">${ic('upload','width=26 height=26')}<div style="margin-top:6px"><b>Choose a backup file</b><br><span class="small">LivingStone Finance backup (.backup)</span></div></div>
+     <div class="callout warn" style="margin-top:14px">${ic('warn')}<div>Restoring replaces all current data. A safety backup of the current data is taken first.</div></div></div></div>
+   <div class="card"><div class="card-h"><h3>Import from the old system</h3></div><div class="card-b">
+     <p class="small muted" style="margin-top:0">Bring in records from the previous browser version (<b>MM-Church-Finance-Backup.json</b>).</p>
+     <label class="drop" style="display:block">${ic('upload','width=26 height=26')}<div style="margin-top:6px"><b>Choose old backup (.json)</b><br><span class="small">Try it with a real old backup: it is only read, nothing is changed</span></div>
+       <input type="file" accept=".json" class="hidden" onchange="previewImport(this.files[0])"></label>
+     <div id="imp"></div></div></div>
+  </div>`;
+}
+function restoreConfirm(d){confirmBox('Restore this backup?',`All data will be replaced with the backup from <b>${d}</b>. A safety backup of today's data is made first.`,'Restore',()=>toast('Real system: data restored and you are signed out'),'btn-primary')}
+function previewImport(f){if(!f)return;const r=new FileReader();r.onload=()=>{let x;try{x=JSON.parse(r.result)}catch(e){x=null}
+  if(!x||!Array.isArray(x.transactions)||!Array.isArray(x.users)){imp.innerHTML=`<div class="callout warn" style="margin-top:14px">${ic('warn')}<div>That file is not a backup from the old system.</div></div>`;return}
+  const inc=x.transactions.filter(t=>t.type!=='Expense').reduce((s,t)=>s+Number(t.amount||0),0),exp=x.transactions.filter(t=>t.type==='Expense').reduce((s,t)=>s+Number(t.amount||0),0);
+  imp.innerHTML=`<div class="callout ok" style="margin-top:14px">${ic('check')}<div><b>Ready to import</b><br>${x.transactions.length} transactions (income ${R(inc)}, expenses ${R(exp)}) and ${x.users.length} users.<br><span class="small">Old passwords are not copied: each user gets a new temporary password.</span></div></div>
+   <button class="btn btn-primary btn-block" style="margin-top:10px" onclick="toast('Prototype: import is simulated, nothing was changed')">Import now</button>`};r.readAsText(f)}
+
+/* ================= SQLite backup helpers ================= */
+async function downloadDatabaseBackup(){
+  const r=await fetch('/api/backup');
+  if(!r.ok){toast('Could not create database backup');return}
+  const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='LivingStone-Finance-Backup.json';a.click();URL.revokeObjectURL(url);
+  toast('Database backup downloaded');
+}
+
+/* ================= modal / toast / misc ================= */
+function modal(html,size=''){closeModal();const o=document.createElement('div');o.className='overlay';o.id='ov';o.innerHTML=`<div class="modal ${size}">${html}</div>`;
+  o.addEventListener('mousedown',e=>{if(e.target===o)closeModal()});document.body.appendChild(o);setTimeout(()=>{const f=o.querySelector('input:not([disabled]),select');f&&f.focus()},30)}
+function closeModal(){const o=$('#ov');o&&o.remove()}
+function confirmBox(t,body,label,fn,cls='btn-danger'){window._cf=fn;modal(`<div class="modal-h"><h3>${t}</h3></div><div class="modal-b">${body}</div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn ${cls}" onclick="closeModal();_cf()">${label}</button></div>`,'sm')}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.innerHTML=ic('info')+`<div>${esc(msg)}</div>`;toasts.appendChild(t);setTimeout(()=>t.remove(),3600)}
+function openChangePw(){modal(`<div class="modal-h"><h3>Change password</h3><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">${ic('x')}</button></div>
+  <div class="modal-b"><div class="field"><label>Current password</label><input class="input" type="password"></div><div class="field"><label>New password</label><input class="input" type="password"></div>
+  <div class="field"><label>Confirm new password</label><input class="input" type="password"></div></div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('Password changed')">Change password</button></div>`,'sm')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+const root=document.getElementById('root');
+renderLogin();
+</script>
+</body>
+</html>
